@@ -1,12 +1,23 @@
-"""Wordly — a Wordle clone for the terminal."""
-
-__version__ = "0.1.0"
-
-
-def main() -> None:
-    """Entry point. The game will be built here stage by stage."""
-    print(f"Wordly v{__version__}")
+GN = "green"
+YW = "yellow"
+GY = "grey"
 
 
-if __name__ == "__main__":
-    main()
+def score(guess, answer):
+    result = [GY, GY, GY, GY, GY]
+    remaining = list(answer)
+
+    for i in range(5):
+        if guess[i] == answer[i]:
+            result[i] = GN
+            remaining[i] = None
+
+    for i in range(5):
+        if result[i] == GN:
+            continue
+        letter = guess[i]
+        if letter in remaining:
+            result[i] = YW
+            remaining[remaining.index(letter)] = None
+
+    return result
