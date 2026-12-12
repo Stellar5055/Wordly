@@ -80,7 +80,7 @@ def play_round(answer):
             print(f"\nYou got the word in {len(guesses)} {noun}!")
             return True
 
-    print(f"\nYou ran out of guesses :( The word was {answer}.")
+    print(f"\nYou ran out of guesses. The word was '{answer}'.")
     return False
 
 

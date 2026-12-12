@@ -6,4 +6,49 @@ I started with this at night, i worked for just over an hour, i finished the mai
 
 ## Day 2 - 12-12-26
 
-In the morning, i worked on stage 2 and finished this - this is the first playable version, minimal so no rich or tui yet, its simple enough.
+In the morning, i worked on stage 2 and finished this - this is the first playable version, minimal so no rich or tui yet, its simple enough. Then i did my first test - for that, i asked chatgpt to give me 100 5 letter words in the correct format, i pasted that in words.txt then tested. 
+
+I tested all like outcomes of a game/guess, everything worked as expected till now. here is the result:
+```
+(Wordly) PS E:\HackClub\Wordly> python .\wordly.py 
+Guess 1/6: apple'
+Guess needs to be exactly 5 letters
+Guess 1/6: devw8  
+Only letters
+Guess 1/6: ""[23
+Only letters
+Guess 1/6: apple
+A P P L E
+. . . . Y
+Guess 2/6: brave
+B R A V E
+. . . . Y
+Guess 3/6: dance
+D A N C E
+. . Y . Y
+Guess 4/6: enjoy
+E N J O Y
+G G G G G
+You got the word in 4 guesses!
+Play again? [y/n] y
+Guess 1/6: jjjjj
+J J J J J
+. . . . .
+Guess 2/6: jjjjj
+J J J J J
+. . . . .
+Guess 3/6: jjjjj
+J J J J J
+. . . . .
+Guess 4/6: jjjjj
+J J J J J
+. . . . .
+Guess 5/6: jjjjj
+J J J J J
+. . . . .
+Guess 6/6: jjjjj
+J J J J J
+. . . . .
+You ran out of guesses. The word was 'apple'.
+Play again? [y/n]
+```
