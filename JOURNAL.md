@@ -62,3 +62,5 @@ At evening till night, i worked on stage 5, which was mainly polish, like keyboa
 Then i worked on getting a good wordlist. this i gave to my agent to do. the idea is to get an answers.txt which contains all words that can be chosen as an answer and also another allowed.txt which contains a much bigger list of words that are considered "real" wghich we are allowed to guess.
 
 Then according to the stages etc, i was supposed to make a few new features, but i felt to fuirst work on packaging, so i setup pyinstaller then ai agent amde ci which would auto update release files of latest tag whenever i push
+
+Then i made a timer feature where it hsows the time you took after finishing a round.

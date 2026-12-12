@@ -4,7 +4,7 @@ import pytest
 from rich.console import Console
 
 import wordly
-from wordly import GN, GY, YW, keyboard_status, prompt_guess, score
+from wordly import GN, GY, YW, keyboard_status, prompt_guess, score, format_elapsed
 
 
 def test_all_green():
@@ -54,6 +54,26 @@ def test_prompt_guess_rejects_wrong_length():
 def test_prompt_guess_rejects_non_letters():
     with patch("builtins.input", side_effect=["12345", "crane"]):
         assert prompt_guess(1, {"crane"}) == "crane"
+
+
+def test_format_elapsed_under_a_minute():
+    assert format_elapsed(47) == "47s"
+
+
+def test_format_elapsed_over_a_minute():
+    assert format_elapsed(125) == "2m 5s"
+
+
+def test_play_round_loss_shows_time():
+    recorder = Console(record=True, width=80, color_system=None)
+
+    with (
+        patch.object(wordly, "console", recorder),
+        patch("builtins.input", side_effect=["slate"] * wordly.MAX_GUESSES),
+    ):
+        assert wordly.play_round("crane", {"slate"}) is False
+
+    assert "Time:" in recorder.export_text()
 
 
 @pytest.mark.parametrize("exc", [EOFError, KeyboardInterrupt])

@@ -1,4 +1,6 @@
-import random, sys
+import random
+import sys
+import time
 from pathlib import Path
 
 from rich.console import Console
@@ -51,6 +53,13 @@ def score(guess, answer):
             remaining[remaining.index(letter)] = None
 
     return result
+
+
+def format_elapsed(seconds):
+    minutes, seconds = divmod(int(seconds), 60)
+    if minutes:
+        return f"{minutes}m {seconds}s"
+    return f"{seconds}s"
 
 
 def keyboard_status(guesses):
@@ -137,6 +146,7 @@ def prompt_guess(attempt, allowed):
 
 def play_round(answer, allowed):
     guesses = []
+    start = time.monotonic()
 
     console.clear()
     console.print("WORDLY", style="bold")
@@ -155,12 +165,13 @@ def play_round(answer, allowed):
         render_board(guesses)
         render_keyboard(guesses)
 
+        elapsed = time.monotonic() - start
         if guess == answer:
             noun = "guess" if len(guesses) == 1 else "guesses"
-            console.print(f"You got the word in {len(guesses)} {noun}!")
+            console.print(f"You got the word in {len(guesses)} {noun}! Time: {format_elapsed(elapsed)}")
             return True
 
-    console.print(f"You ran out of guesses. The word was '{answer}'.")
+    console.print(f"You ran out of guesses. The word was '{answer}'. Time: {format_elapsed(elapsed)}")
     return False
 
 
