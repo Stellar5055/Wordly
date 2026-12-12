@@ -54,3 +54,5 @@ Play again? [y/n]
 ```
 
 Next i worked on Stage 3 which is where i started using rich. i made a simple table for the letters which is dynamically adjusted based on the number of max guesses, and each guess fills up a row with the word and the letters properly colored. after implementing, i found a visual bug and ai agent found some other bugs. the ai fixed it and im done with that now.
+
+Then in the afternoon i mainly worked on a keyboard visual thinga s you see in wordle, where it shows you what all letters we know that status of, so if we know and can keep track of the letter statuses. this was a bit harder, i struggled on triying to centre the letters and also on making the wrong ones as in not there ones show correct color, finished this in the evening

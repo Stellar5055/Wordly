@@ -3,7 +3,7 @@ from unittest.mock import patch
 from rich.console import Console
 
 import wordly
-from wordly import GN, GY, YW, prompt_guess, score
+from wordly import GN, GY, YW, keyboard_status, prompt_guess, score
 
 
 def test_all_green():
@@ -44,3 +44,12 @@ def test_board_rows_have_equal_width():
     rows = [line for line in recorder.export_text().splitlines() if line]
     assert len(rows) == wordly.MAX_GUESSES
     assert len({len(row) for row in rows}) == 1
+
+
+def test_keyboard_status_takes_best_rank():
+    guesses = [("eerie", score("eerie", "crane"))]
+    statuses = keyboard_status(guesses)
+
+    assert statuses["e"] == GN
+    assert statuses["r"] == YW
+    assert statuses["i"] == GY

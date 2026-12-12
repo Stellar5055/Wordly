@@ -20,6 +20,14 @@ TILE_STYLES = {
     GY: "bold white on #787c7e",
 }
 EMPTY_TILE_STYLE = "on #3a3a3c"
+KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+KEY_STYLE = "bold white on #818384"
+KEY_STYLES = {
+    GN: TILE_STYLES[GN],
+    YW: TILE_STYLES[YW],
+    GY: "bold white on #3a3a3c",
+}
+STATUS_RANK = {GY: 0, YW: 1, GN: 2}
 
 
 def score(guess, answer):
@@ -40,6 +48,18 @@ def score(guess, answer):
             remaining[remaining.index(letter)] = None
 
     return result
+
+
+def keyboard_status(guesses):
+    statuses = {}
+
+    for guess, results in guesses:
+        for letter, status in zip(guess, results):
+            current = statuses.get(letter)
+            if current is None or STATUS_RANK[status] > STATUS_RANK[current]:
+                statuses[letter] = status
+
+    return statuses
 
 
 def load_words():
@@ -77,6 +97,24 @@ def render_board(guesses):
             console.print()
 
 
+def render_keyboard(guesses):
+    statuses = keyboard_status(guesses)
+    console.print()
+
+    for i, row in enumerate(KEYBOARD_ROWS):
+        line = Text(" " * i)
+
+        for letter in row:
+            status = statuses.get(letter)
+            style = KEY_STYLES[status] if status else KEY_STYLE
+            line.append(f" {letter.upper()} ", style=style)
+            line.append(" ")
+
+        console.print(line)
+
+    console.print()
+
+
 def prompt_guess(attempt):
     while True:
         guess = input(f"Guess {attempt}/{MAX_GUESSES}: ").strip().lower()
@@ -98,6 +136,7 @@ def play_round(answer):
     console.print("WORDLY", style="bold")
     console.print()
     render_board(guesses)
+    render_keyboard(guesses)
 
     while len(guesses) < MAX_GUESSES:
         guess = prompt_guess(len(guesses) + 1)
@@ -108,13 +147,14 @@ def play_round(answer):
         console.print("WORDLY", style="bold")
         console.print()
         render_board(guesses)
+        render_keyboard(guesses)
 
         if guess == answer:
             noun = "guess" if len(guesses) == 1 else "guesses"
-            console.print(f"\nYou got the word in {len(guesses)} {noun}!")
+            console.print(f"You got the word in {len(guesses)} {noun}!")
             return True
 
-    console.print(f"\nYou ran out of guesses. The word was '{answer}'.")
+    console.print(f"You ran out of guesses. The word was '{answer}'.")
     return False
 
 
