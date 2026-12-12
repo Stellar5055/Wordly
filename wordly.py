@@ -6,6 +6,7 @@ from rich.text import Text
 
 console = Console()
 
+DATA_DIR = Path(__file__).with_name("data")
 MAX_GUESSES = 6
 TILE_WIDTH = 3
 EMPTY_TILE = " " * TILE_WIDTH
@@ -62,10 +63,10 @@ def keyboard_status(guesses):
     return statuses
 
 
-def load_words():
-    path = Path(__file__).with_name("words.txt")
+def load_words(filename):
+    path = DATA_DIR / filename
     if not path.exists():
-        print("Can't find words.txt")
+        print(f"Can't find data/{filename}")
         return []
 
     words = []
@@ -162,16 +163,20 @@ def play_round(answer, allowed):
 
 
 def main():
-    words = load_words()
+    answers = load_words("answers.txt")
+    allowed = set(load_words("allowed.txt"))
 
-    if not words:
-        print("No usable 5-letter words in words.txt")
+    if not answers or not allowed:
+        print("Word data is missing or empty")
         return
 
-    allowed = set(words)
+    if not set(answers) <= allowed:
+        print("Word data is inconsistent")
+        return
+
     try:
         while True:
-            answer = random.choice(words)
+            answer = random.choice(answers)
             play_round(answer, allowed)
 
             again = input("\nPlay again? [y/n] ").strip().lower()

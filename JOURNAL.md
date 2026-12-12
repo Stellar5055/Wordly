@@ -56,3 +56,7 @@ Play again? [y/n]
 Next i worked on Stage 3 which is where i started using rich. i made a simple table for the letters which is dynamically adjusted based on the number of max guesses, and each guess fills up a row with the word and the letters properly colored. after implementing, i found a visual bug and ai agent found some other bugs. the ai fixed it and im done with that now.
 
 Then in the afternoon i mainly worked on a keyboard visual thinga s you see in wordle, where it shows you what all letters we know that status of, so if we know and can keep track of the letter statuses. this was a bit harder, i struggled on triying to centre the letters and also on making the wrong ones as in not there ones show correct color, finished this in the evening
+
+At evening till night, i worked on stage 5, which was mainly polish, like keyboard interrupt, wordlist check, this was where i would say a V1 is complete.
+
+Then i worked on getting a good wordlist. this i gave to my agent to do. the idea is to get an answers.txt which contains all words that can be chosen as an answer and also another allowed.txt which contains a much bigger list of words that are considered "real" wghich we are allowed to guess.

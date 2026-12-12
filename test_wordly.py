@@ -58,7 +58,7 @@ def test_prompt_guess_rejects_non_letters():
 
 @pytest.mark.parametrize("exc", [EOFError, KeyboardInterrupt])
 def test_main_exits_cleanly(monkeypatch, exc):
-    monkeypatch.setattr(wordly, "load_words", lambda: ["crane"])
+    monkeypatch.setattr(wordly, "load_words", lambda filename: ["crane"])
     monkeypatch.setattr(wordly.random, "choice", lambda words: "crane")
     with patch("builtins.input", side_effect=exc):
         wordly.main()
