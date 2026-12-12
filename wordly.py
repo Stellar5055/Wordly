@@ -115,7 +115,7 @@ def render_keyboard(guesses):
     console.print()
 
 
-def prompt_guess(attempt):
+def prompt_guess(attempt, allowed):
     while True:
         guess = input(f"Guess {attempt}/{MAX_GUESSES}: ").strip().lower()
 
@@ -125,11 +125,14 @@ def prompt_guess(attempt):
         if not guess.isascii() or not guess.isalpha():
             print("Only letters")
             continue
+        if guess not in allowed:
+            print("Not in word list")
+            continue
 
         return guess
 
 
-def play_round(answer):
+def play_round(answer, allowed):
     guesses = []
 
     console.clear()
@@ -139,7 +142,7 @@ def play_round(answer):
     render_keyboard(guesses)
 
     while len(guesses) < MAX_GUESSES:
-        guess = prompt_guess(len(guesses) + 1)
+        guess = prompt_guess(len(guesses) + 1, allowed)
         statuses = score(guess, answer)
         guesses.append((guess, statuses))
 
@@ -165,13 +168,17 @@ def main():
         print("No usable 5-letter words in words.txt")
         return
 
-    while True:
-        answer = random.choice(words)
-        play_round(answer)
+    allowed = set(words)
+    try:
+        while True:
+            answer = random.choice(words)
+            play_round(answer, allowed)
 
-        again = input("\nPlay again? [y/n] ").strip().lower()
-        if not again.startswith("y"):
-            break
+            again = input("\nPlay again? [y/n] ").strip().lower()
+            if not again.startswith("y"):
+                break
+    except (KeyboardInterrupt, EOFError):
+        console.print("\nExiting...")
 
 
 if __name__ == "__main__":

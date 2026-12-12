@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import pytest
 from rich.console import Console
 
 import wordly
@@ -32,7 +33,35 @@ def test_repeated_letter_in_answer():
 
 def test_prompt_guess_rejects_non_ascii():
     with patch("builtins.input", side_effect=["na\u00efve", "crane"]):
-        assert prompt_guess(1) == "crane"
+        assert prompt_guess(1, {"crane"}) == "crane"
+
+
+def test_prompt_guess_rejects_unknown_word():
+    with patch("builtins.input", side_effect=["zzzzz", "crane"]):
+        assert prompt_guess(1, {"crane"}) == "crane"
+
+
+def test_prompt_guess_normalizes_case():
+    with patch("builtins.input", side_effect=["CRANE"]):
+        assert prompt_guess(1, {"crane"}) == "crane"
+
+
+def test_prompt_guess_rejects_wrong_length():
+    with patch("builtins.input", side_effect=["abc", "crane"]):
+        assert prompt_guess(1, {"crane"}) == "crane"
+
+
+def test_prompt_guess_rejects_non_letters():
+    with patch("builtins.input", side_effect=["12345", "crane"]):
+        assert prompt_guess(1, {"crane"}) == "crane"
+
+
+@pytest.mark.parametrize("exc", [EOFError, KeyboardInterrupt])
+def test_main_exits_cleanly(monkeypatch, exc):
+    monkeypatch.setattr(wordly, "load_words", lambda: ["crane"])
+    monkeypatch.setattr(wordly.random, "choice", lambda words: "crane")
+    with patch("builtins.input", side_effect=exc):
+        wordly.main()
 
 
 def test_board_rows_have_equal_width():
