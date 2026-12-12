@@ -1,11 +1,25 @@
 import random
 from pathlib import Path
 
+from rich.console import Console
+from rich.text import Text
+
+console = Console()
+
 MAX_GUESSES = 6
+TILE_WIDTH = 3
+EMPTY_TILE = " " * TILE_WIDTH
 
 GN = "green"
 YW = "yellow"
 GY = "grey"
+
+TILE_STYLES = {
+    GN: "bold white on #6aaa64",
+    YW: "bold white on #c9b458",
+    GY: "bold white on #787c7e",
+}
+EMPTY_TILE_STYLE = "on #3a3a3c"
 
 
 def score(guess, answer):
@@ -42,12 +56,25 @@ def load_words():
     return words
 
 
-def format_row(guess, statuses):
-    symbols = {GN: "G", YW: "Y", GY: "."}
-    letters = " ".join(letter.upper() for letter in guess)
-    row = " ".join(symbols[s] for s in statuses)
+def render_board(guesses):
+    for row in range(MAX_GUESSES):
+        line = Text()
 
-    return letters + "\n" + row
+        if row < len(guesses):
+            guess, statuses = guesses[row]
+
+            for letter, status in zip(guess, statuses):
+                line.append(f" {letter.upper()} ", style=TILE_STYLES[status])
+                line.append(" ")
+
+        else:
+            for _ in range(5):
+                line.append(EMPTY_TILE, style=EMPTY_TILE_STYLE)
+                line.append(" ")
+
+        console.print(line)
+        if row < MAX_GUESSES - 1:
+            console.print()
 
 
 def prompt_guess(attempt):
@@ -67,20 +94,27 @@ def prompt_guess(attempt):
 def play_round(answer):
     guesses = []
 
+    console.clear()
+    console.print("WORDLY", style="bold")
+    console.print()
+    render_board(guesses)
+
     while len(guesses) < MAX_GUESSES:
         guess = prompt_guess(len(guesses) + 1)
         statuses = score(guess, answer)
         guesses.append((guess, statuses))
 
-        print()
-        print(format_row(guess, statuses))
+        console.clear()
+        console.print("WORDLY", style="bold")
+        console.print()
+        render_board(guesses)
 
         if guess == answer:
             noun = "guess" if len(guesses) == 1 else "guesses"
-            print(f"\nYou got the word in {len(guesses)} {noun}!")
+            console.print(f"\nYou got the word in {len(guesses)} {noun}!")
             return True
 
-    print(f"\nYou ran out of guesses. The word was '{answer}'.")
+    console.print(f"\nYou ran out of guesses. The word was '{answer}'.")
     return False
 
 

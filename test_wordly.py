@@ -1,5 +1,8 @@
 from unittest.mock import patch
 
+from rich.console import Console
+
+import wordly
 from wordly import GN, GY, YW, prompt_guess, score
 
 
@@ -30,3 +33,14 @@ def test_repeated_letter_in_answer():
 def test_prompt_guess_rejects_non_ascii():
     with patch("builtins.input", side_effect=["na\u00efve", "crane"]):
         assert prompt_guess(1) == "crane"
+
+
+def test_board_rows_have_equal_width():
+    recorder = Console(record=True, width=80, color_system=None)
+
+    with patch.object(wordly, "console", recorder):
+        wordly.render_board([("apple", [YW, GY, GY, GY, YW])])
+
+    rows = [line for line in recorder.export_text().splitlines() if line]
+    assert len(rows) == wordly.MAX_GUESSES
+    assert len({len(row) for row in rows}) == 1

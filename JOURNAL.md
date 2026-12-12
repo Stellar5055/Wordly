@@ -52,3 +52,5 @@ J J J J J
 You ran out of guesses. The word was 'apple'.
 Play again? [y/n]
 ```
+
+Next i worked on Stage 3 which is where i started using rich. i made a simple table for the letters which is dynamically adjusted based on the number of max guesses, and each guess fills up a row with the word and the letters properly colored. after implementing, i found a visual bug and ai agent found some other bugs. the ai fixed it and im done with that now.
