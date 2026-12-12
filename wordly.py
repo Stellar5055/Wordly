@@ -1,10 +1,12 @@
-import random
+import random, sys
 from pathlib import Path
 
 from rich.console import Console
 from rich.text import Text
 
 console = Console()
+
+__version__ = "1.0.0"
 
 DATA_DIR = Path(__file__).with_name("data")
 MAX_GUESSES = 6
@@ -163,6 +165,10 @@ def play_round(answer, allowed):
 
 
 def main():
+    if "--version" in sys.argv:
+        print(f"wordly {__version__}")
+        return
+
     answers = load_words("answers.txt")
     allowed = set(load_words("allowed.txt"))
 
