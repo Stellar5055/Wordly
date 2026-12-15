@@ -38,6 +38,8 @@ pip install -r requirements.txt
 python wordly.py
 ````
 
+Other flags: `--stats` (detailed stats), `--plain` (no color), `--seed WORD` (start with a specific word), `--version`.
+
 ## Notes:
 
 I built this to learn more on wordlists, filtering etc, and also rich. I made this mostly myslef with ai help for guidance, finding bugs and fixing, and also collecting the huge wordlists. i used 2 agent sessions - both i exported in a readable and full format to `Agent Session files/` in repo, please look at that too. I plan to make more updates and features and then ship again in the future, but this is what i have for V1.

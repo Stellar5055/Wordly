@@ -5,13 +5,14 @@ import pytest
 from rich.console import Console
 
 import wordly
-from wordly import GN, GY, YW, MAX_HINTS, keyboard_status, prompt_guess, score
+from wordly import GN, GY, YW, MAX_HINTS, get_seed_word, keyboard_status, prompt_guess, score
 from stats import (
     DEFAULT_STATS,
     format_elapsed,
     format_stats,
     load_stats,
     record_result,
+    speed_badge,
     summary_line,
 )
 
@@ -199,3 +200,59 @@ def test_prompt_guess_rejects_repeated_word():
     guesses = [("crane", score("crane", "slate"))]
     with patch("builtins.input", side_effect=["crane", "slate"]):
         assert prompt_guess(2, {"crane", "slate"}, "slate", guesses, {"used": 0, "revealed": set()}) == "slate"
+
+
+def test_speed_badge_first_game():
+    assert speed_badge(copy.deepcopy(DEFAULT_STATS), won=True, elapsed=10) == ""
+
+
+def test_speed_badge_loss():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["played"] = 2
+
+    assert speed_badge(s, won=False, elapsed=5) == ""
+
+
+def test_speed_badge_new_best_time():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["played"] = 2
+    s["best_time"] = 30
+    s["total_time"] = 120
+
+    assert speed_badge(s, won=True, elapsed=20) == "New best time!"
+
+
+def test_speed_badge_faster_than_average():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["played"] = 2
+    s["best_time"] = 10
+    s["total_time"] = 100
+
+    assert speed_badge(s, won=True, elapsed=20) == "Faster than your average"
+
+
+def test_speed_badge_slow_round():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["played"] = 2
+    s["best_time"] = 10
+    s["total_time"] = 100
+
+    assert speed_badge(s, won=True, elapsed=80) == ""
+
+
+def test_get_seed_word_absent(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["wordly.py"])
+
+    assert get_seed_word() is None
+
+
+def test_get_seed_word_normalizes(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["wordly.py", "--seed", "CRANE"])
+
+    assert get_seed_word() == "crane"
+
+
+def test_get_seed_word_missing_value(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["wordly.py", "--seed"])
+
+    assert get_seed_word() == ""

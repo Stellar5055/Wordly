@@ -320,6 +320,17 @@ def play_round(answer, allowed):
     return False, len(guesses), elapsed
 
 
+def get_seed_word():
+    if "--seed" not in sys.argv:
+        return None
+
+    index = sys.argv.index("--seed")
+    if index + 1 >= len(sys.argv):
+        return ""
+
+    return sys.argv[index + 1].strip().lower()
+
+
 def main():
     global PLAIN
     PLAIN = "--plain" in sys.argv or "NO_COLOR" in os.environ
@@ -342,16 +353,29 @@ def main():
     if not set(answers) <= allowed:
         console.print(f"{FAIL_GLYPH} Word data is inconsistent", style=message_style("error"))
         return
+    
+    seed_word = get_seed_word()
+    if seed_word is not None and seed_word not in allowed:
+        console.print(
+            f"{FAIL_GLYPH} --seed needs a valid 5-letter word",
+            style=message_style("error"),
+        )
+        return
 
     game_stats = stats.load_stats()
 
     try:
         while True:
-            answer = random.choice(answers)
+            answer = seed_word or random.choice(answers)
+            seed_word = None
             won, guess_count, elapsed = play_round(answer, allowed)
 
+            badge = stats.speed_badge(game_stats, won, elapsed)
             game_stats = stats.record_result(game_stats, won, guess_count, elapsed)
             stats.save_stats(game_stats)
+
+            if badge:
+                console.print(badge, style=message_style("success"))
 
             summary = stats.summary_line(game_stats)
             if summary:

@@ -51,8 +51,6 @@ def record_result(stats, won, guess_count, elapsed):
     stats["played"] += 1
     stats["total_time"] += elapsed
 
-    if stats["best_time"] is None or elapsed < stats["best_time"]:
-        stats["best_time"] = elapsed
     if stats["worst_time"] is None or elapsed > stats["worst_time"]:
         stats["worst_time"] = elapsed
 
@@ -61,10 +59,27 @@ def record_result(stats, won, guess_count, elapsed):
         stats["current_streak"] += 1
         stats["max_streak"] = max(stats["max_streak"], stats["current_streak"])
         stats["distribution"][str(guess_count)] += 1
+
+        if stats["best_time"] is None or elapsed < stats["best_time"]:
+            stats["best_time"] = elapsed
     else:
         stats["current_streak"] = 0
 
     return stats
+
+
+def speed_badge(previous_stats, won, elapsed):
+    if not won or previous_stats["played"] == 0:
+        return ""
+
+    if previous_stats["best_time"] is not None and elapsed < previous_stats["best_time"]:
+        return "New best time!"
+
+    average = previous_stats["total_time"] / previous_stats["played"]
+    if elapsed < average:
+        return "Faster than your average"
+
+    return ""
 
 
 def summary_line(stats):
