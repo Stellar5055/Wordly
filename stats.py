@@ -73,7 +73,7 @@ def summary_line(stats):
 
     win_rate = round(100 * stats["won"] / stats["played"])
     avg_time = format_elapsed(stats["total_time"] / stats["played"])
-    return f"{stats['played']} played · {win_rate}% win rate · streak {stats['current_streak']} · avg {avg_time}"
+    return f"{stats['played']} played | {win_rate}% win rate | streak {stats['current_streak']} | avg {avg_time}"
 
 
 def format_elapsed(seconds):
@@ -108,7 +108,7 @@ def format_stats(stats):
     max_count = max(stats["distribution"].values()) or 1
     for guesses in "123456":
         count = stats["distribution"][guesses]
-        bar = "█" * round(count / max_count * 20)
+        bar = "#" * round(count / max_count * 20)
         lines.append(f"{guesses}: {bar} {count}")
 
     return "\n".join(lines)

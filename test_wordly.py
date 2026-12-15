@@ -86,7 +86,7 @@ def test_play_round_loss_shows_time():
     assert won is False
     assert guess_count == wordly.MAX_GUESSES
     assert elapsed >= 0
-    assert "The word was 'crane'" in recorder.export_text()
+    assert "The word was CRANE" in recorder.export_text()
 
 
 @pytest.mark.parametrize("exc", [EOFError, KeyboardInterrupt])
