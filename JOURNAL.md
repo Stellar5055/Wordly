@@ -70,3 +70,6 @@ Then i made a timer feature where it hsows the time you took after finishing a r
 
 Now in the morning, i added a stat system - so on playing first game, the app makes a .wordly folder in the computer's user profile, so in windows, its ```C:\Users\<user>\.wordly```, and the general stats are always displayed after a game, you can also view them by running ```./wordly.exe --stats```, and this shows a more detailed stats. the stats are saved in a simple json file inside .wordly.
 
+Then a full hint system - where after you have made 3 guesses, you can type ```?``` to get a hint (a hint reveals a character which has not been green yet), and you have 2 hints. Then i added time stuff also to stats - average time, best time and worst time (only avg shown after a game). 
+
+Then i added a check for if a guess has been tried before, if yes then it gets rejected.

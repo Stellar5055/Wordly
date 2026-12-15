@@ -180,6 +180,10 @@ def prompt_guess(attempt, allowed, answer, guesses, hint_state):
             print("Not in word list")
             continue
 
+        if guess in {g for g, _ in guesses}:
+            print("You've already guessed this word")
+            continue
+
         return guess
 
 

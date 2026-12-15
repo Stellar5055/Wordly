@@ -75,12 +75,13 @@ def test_format_elapsed_over_a_minute():
 
 def test_play_round_loss_shows_time():
     recorder = Console(record=True, width=80, color_system=None)
+    words = ["slate", "brick", "pound", "fuzzy", "whale", "joker"]
 
     with (
         patch.object(wordly, "console", recorder),
-        patch("builtins.input", side_effect=["slate"] * wordly.MAX_GUESSES),
+        patch("builtins.input", side_effect=words),
     ):
-        won, guess_count, elapsed = wordly.play_round("crane", {"slate"})
+        won, guess_count, elapsed = wordly.play_round("crane", set(words))
 
     assert won is False
     assert guess_count == wordly.MAX_GUESSES
@@ -193,3 +194,8 @@ def test_hint_runs_out_after_max_hints():
     with patch("builtins.input", side_effect=["?", "crane"]):
         assert prompt_guess(4, {"crane"}, "crane", [], hint_state) == "crane"
 
+
+def test_prompt_guess_rejects_repeated_word():
+    guesses = [("crane", score("crane", "slate"))]
+    with patch("builtins.input", side_effect=["crane", "slate"]):
+        assert prompt_guess(2, {"crane", "slate"}, "slate", guesses, {"used": 0, "revealed": set()}) == "slate"
