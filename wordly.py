@@ -17,6 +17,9 @@ MAX_GUESSES = 6
 TILE_WIDTH = 3
 EMPTY_TILE = " " * TILE_WIDTH
 
+MAX_HINTS = 2
+ORDINALS = ["1st", "2nd", "3rd", "4th", "5th"]
+
 GN = "green"
 YW = "yellow"
 GY = "grey"
@@ -76,6 +79,24 @@ def keyboard_status(guesses):
     return statuses
 
 
+def greened_positions(guesses):
+    positions = set()
+    for guess, statuses in guesses:
+        for i, status in enumerate(statuses):
+            if status == GN:
+                positions.add(i)
+    return positions
+
+
+def pick_hint_position(guesses, already_revealed):
+    taken = greened_positions(guesses) | already_revealed
+    candidates = [i for i in range(5) if i not in taken]
+
+    if not candidates:
+        return None
+    return random.choice(candidates)
+
+
 def load_words(filename):
     path = DATA_DIR / filename
     if not path.exists():
@@ -129,9 +150,31 @@ def render_keyboard(guesses):
     console.print()
 
 
-def prompt_guess(attempt, allowed):
+def prompt_guess(attempt, allowed, answer, guesses, hint_state):
     while True:
-        guess = input(f"Guess {attempt}/{MAX_GUESSES}: ").strip().lower()
+        raw = input(f"Guess {attempt}/{MAX_GUESSES}: ").strip()
+
+        if raw == "?":
+            if attempt < 4:
+                print("You can't use a hint yet")
+                continue
+            if hint_state["used"] >= MAX_HINTS:
+                print("No hints left")
+                continue
+
+            position = pick_hint_position(guesses, hint_state["revealed"])
+            if position is None:
+                print("Nothing left to hint")
+                continue
+
+            hint_state["used"] += 1
+            hint_state["revealed"].add(position)
+            left = MAX_HINTS - hint_state["used"]
+            noun = "hint" if left == 1 else "hints"
+            print(f"Hint: {ORDINALS[position]} letter is {answer[position].upper()} ({left} {noun} left)")
+            continue
+
+        guess = raw.lower()
 
         if len(guess) != 5:
             print("Guess needs to be exactly 5 letters")
@@ -149,6 +192,7 @@ def prompt_guess(attempt, allowed):
 def play_round(answer, allowed):
     guesses = []
     start = time.monotonic()
+    hint_state = {"used": 0, "revealed": set()}
 
     console.clear()
     console.print("WORDLY", style="bold")
@@ -157,7 +201,7 @@ def play_round(answer, allowed):
     render_keyboard(guesses)
 
     while len(guesses) < MAX_GUESSES:
-        guess = prompt_guess(len(guesses) + 1, allowed)
+        guess = prompt_guess(len(guesses) + 1, allowed, answer, guesses, hint_state)
         statuses = score(guess, answer)
         guesses.append((guess, statuses))
 
@@ -172,6 +216,10 @@ def play_round(answer, allowed):
             noun = "guess" if len(guesses) == 1 else "guesses"
             console.print(f"You got the word in {len(guesses)} {noun} ({format_elapsed(elapsed)}).")
             return True, len(guesses)
+
+        if len(guesses) == 3:
+            console.print("Tip: use hint by typing ?")
+            console.print()
 
     console.print(f"You ran out of guesses. The word was '{answer}' ({format_elapsed(elapsed)}).")
     return False, len(guesses)

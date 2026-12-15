@@ -5,7 +5,7 @@ import pytest
 from rich.console import Console
 
 import wordly
-from wordly import GN, GY, YW, keyboard_status, prompt_guess, score, format_elapsed
+from wordly import GN, GY, YW, keyboard_status, prompt_guess, score, format_elapsed, MAX_HINTS
 from stats import (
     DEFAULT_STATS,
     format_stats,
@@ -41,27 +41,27 @@ def test_repeated_letter_in_answer():
 
 def test_prompt_guess_rejects_non_ascii():
     with patch("builtins.input", side_effect=["na\u00efve", "crane"]):
-        assert prompt_guess(1, {"crane"}) == "crane"
+        assert prompt_guess(1, {"crane"}, "crane", [], {"used": 0, "revealed": set()}) == "crane"
 
 
 def test_prompt_guess_rejects_unknown_word():
     with patch("builtins.input", side_effect=["zzzzz", "crane"]):
-        assert prompt_guess(1, {"crane"}) == "crane"
+        assert prompt_guess(1, {"crane"}, "crane", [], {"used": 0, "revealed": set()}) == "crane"
 
 
 def test_prompt_guess_normalizes_case():
     with patch("builtins.input", side_effect=["CRANE"]):
-        assert prompt_guess(1, {"crane"}) == "crane"
+        assert prompt_guess(1, {"crane"}, "crane", [], {"used": 0, "revealed": set()}) == "crane"
 
 
 def test_prompt_guess_rejects_wrong_length():
     with patch("builtins.input", side_effect=["abc", "crane"]):
-        assert prompt_guess(1, {"crane"}) == "crane"
+        assert prompt_guess(1, {"crane"}, "crane", [], {"used": 0, "revealed": set()}) == "crane"
 
 
 def test_prompt_guess_rejects_non_letters():
     with patch("builtins.input", side_effect=["12345", "crane"]):
-        assert prompt_guess(1, {"crane"}) == "crane"
+        assert prompt_guess(1, {"crane"}, "crane", [], {"used": 0, "revealed": set()}) == "crane"
 
 
 def test_format_elapsed_under_a_minute():
@@ -154,3 +154,29 @@ def test_load_stats_recovers_from_corrupt_json(tmp_path, monkeypatch):
     monkeypatch.setattr("stats.STATS_PATH", path)
 
     assert load_stats() == DEFAULT_STATS
+
+
+def test_hint_blocked_before_fourth_attempt():
+    with patch("builtins.input", side_effect=["?", "crane"]):
+        hint_state = {"used": 0, "revealed": set()}
+        assert prompt_guess(1, {"crane"}, "crane", [], hint_state) == "crane"
+    assert hint_state["used"] == 0
+
+
+def test_hint_reveals_a_non_green_position():
+    guesses = [("crame", score("crame", "crane"))]
+    hint_state = {"used": 0, "revealed": set()}
+
+    with patch("builtins.input", side_effect=["?", "crane"]):
+        prompt_guess(4, {"crane"}, "crane", guesses, hint_state)
+
+    assert hint_state["used"] == 1
+    assert hint_state["revealed"] == {3}
+
+
+def test_hint_runs_out_after_max_hints():
+    hint_state = {"used": MAX_HINTS, "revealed": {0, 1}}
+
+    with patch("builtins.input", side_effect=["?", "crane"]):
+        assert prompt_guess(4, {"crane"}, "crane", [], hint_state) == "crane"
+

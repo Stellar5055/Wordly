@@ -64,3 +64,9 @@ Then i worked on getting a good wordlist. this i gave to my agent to do. the ide
 Then according to the stages etc, i was supposed to make a few new features, but i felt to fuirst work on packaging, so i setup pyinstaller then ai agent amde ci which would auto update release files of latest tag whenever i push
 
 Then i made a timer feature where it hsows the time you took after finishing a round.
+
+
+## Day 3 - 15/12/26
+
+Now in the morning, i added a stat system - so on playing first game, the app makes a .wordly folder in the computer's user profile, so in windows, its ```C:\Users\<user>\.wordly```, and the general stats are always displayed after a game, you can also view them by running ```./wordly.exe --stats```, and this shows a more detailed stats. the stats are saved in a simple json file inside .wordly.
+
