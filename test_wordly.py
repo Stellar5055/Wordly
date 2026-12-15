@@ -1,3 +1,4 @@
+import copy
 from unittest.mock import patch
 
 import pytest
@@ -5,6 +6,13 @@ from rich.console import Console
 
 import wordly
 from wordly import GN, GY, YW, keyboard_status, prompt_guess, score, format_elapsed
+from stats import (
+    DEFAULT_STATS,
+    format_stats,
+    load_stats,
+    record_result,
+    summary_line,
+)
 
 
 def test_all_green():
@@ -71,9 +79,11 @@ def test_play_round_loss_shows_time():
         patch.object(wordly, "console", recorder),
         patch("builtins.input", side_effect=["slate"] * wordly.MAX_GUESSES),
     ):
-        assert wordly.play_round("crane", {"slate"}) is False
+        won, guess_count = wordly.play_round("crane", {"slate"})
 
-    assert "Time:" in recorder.export_text()
+    assert won is False
+    assert guess_count == wordly.MAX_GUESSES
+    assert "The word was 'crane'" in recorder.export_text()
 
 
 @pytest.mark.parametrize("exc", [EOFError, KeyboardInterrupt])
@@ -102,3 +112,45 @@ def test_keyboard_status_takes_best_rank():
     assert statuses["e"] == GN
     assert statuses["r"] == YW
     assert statuses["i"] == GY
+
+
+def test_record_result_win_increments_streak():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s = record_result(s, won=True, guess_count=3)
+
+    assert s["played"] == 1
+    assert s["won"] == 1
+    assert s["current_streak"] == 1
+    assert s["distribution"]["3"] == 1
+
+
+def test_record_result_loss_resets_streak():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["current_streak"] = 4
+    s = record_result(s, won=False, guess_count=6)
+
+    assert s["current_streak"] == 0
+    assert s["played"] == 1
+
+
+def test_summary_line_empty_before_any_games():
+    assert summary_line(copy.deepcopy(DEFAULT_STATS)) == ""
+
+
+def test_format_stats_lists_all_distribution_rows():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["played"] = 1
+    s["won"] = 1
+    s["distribution"]["3"] = 1
+
+    text = format_stats(s)
+    for guesses in "123456":
+        assert f"{guesses}:" in text
+
+
+def test_load_stats_recovers_from_corrupt_json(tmp_path, monkeypatch):
+    path = tmp_path / "stats.json"
+    path.write_text("{not json")
+    monkeypatch.setattr("stats.STATS_PATH", path)
+
+    assert load_stats() == DEFAULT_STATS

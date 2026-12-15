@@ -6,6 +6,8 @@ from pathlib import Path
 from rich.console import Console
 from rich.text import Text
 
+import stats
+
 console = Console()
 
 __version__ = "1.0.0"
@@ -168,16 +170,20 @@ def play_round(answer, allowed):
         elapsed = time.monotonic() - start
         if guess == answer:
             noun = "guess" if len(guesses) == 1 else "guesses"
-            console.print(f"You got the word in {len(guesses)} {noun}! Time: {format_elapsed(elapsed)}")
-            return True
+            console.print(f"You got the word in {len(guesses)} {noun} ({format_elapsed(elapsed)}).")
+            return True, len(guesses)
 
-    console.print(f"You ran out of guesses. The word was '{answer}'. Time: {format_elapsed(elapsed)}")
-    return False
+    console.print(f"You ran out of guesses. The word was '{answer}' ({format_elapsed(elapsed)}).")
+    return False, len(guesses)
 
 
 def main():
     if "--version" in sys.argv:
         print(f"wordly {__version__}")
+        return
+
+    if "--stats" in sys.argv:
+        print(stats.format_stats(stats.load_stats()))
         return
 
     answers = load_words("answers.txt")
@@ -191,10 +197,16 @@ def main():
         print("Word data is inconsistent")
         return
 
+    game_stats = stats.load_stats()
+
     try:
         while True:
             answer = random.choice(answers)
-            play_round(answer, allowed)
+            won, guess_count = play_round(answer, allowed)
+
+            game_stats = stats.record_result(game_stats, won, guess_count)
+            stats.save_stats(game_stats)
+            console.print(stats.summary_line(game_stats))
 
             again = input("\nPlay again? [y/n] ").strip().lower()
             if not again.startswith("y"):
