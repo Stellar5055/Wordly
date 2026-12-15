@@ -73,3 +73,5 @@ Now in the morning, i added a stat system - so on playing first game, the app ma
 Then a full hint system - where after you have made 3 guesses, you can type ```?``` to get a hint (a hint reveals a character which has not been green yet), and you have 2 hints. Then i added time stuff also to stats - average time, best time and worst time (only avg shown after a game). 
 
 Then i added a check for if a guess has been tried before, if yes then it gets rejected.
+
+Then i asked my AI agent to plan like a decorative/ui update. i accepted plan and it finished, what it did was, firstly a centred layout - so it looks more like a game, then some styling and colors, and it also made a plane mode accesible with flags, like in case the terminal doesnt support these stylings.
