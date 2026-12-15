@@ -75,3 +75,5 @@ Then a full hint system - where after you have made 3 guesses, you can type ```?
 Then i added a check for if a guess has been tried before, if yes then it gets rejected.
 
 Then i asked my AI agent to plan like a decorative/ui update. i accepted plan and it finished, what it did was, firstly a centred layout - so it looks more like a game, then some styling and colors, and it also made a plane mode accesible with flags, like in case the terminal doesnt support these stylings.
+
+Then i wrote readme myself, added an icon(some wordle logo clone i found on google) and now finsihed V1, shipping

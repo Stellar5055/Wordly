@@ -21,5 +21,6 @@ exe = EXE(
     [],
     name="wordly",
     console=True,
+    icon="assets/icon.ico",
     onefile=True,
 )
