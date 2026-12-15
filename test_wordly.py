@@ -5,9 +5,10 @@ import pytest
 from rich.console import Console
 
 import wordly
-from wordly import GN, GY, YW, keyboard_status, prompt_guess, score, format_elapsed, MAX_HINTS
+from wordly import GN, GY, YW, MAX_HINTS, keyboard_status, prompt_guess, score
 from stats import (
     DEFAULT_STATS,
+    format_elapsed,
     format_stats,
     load_stats,
     record_result,
@@ -79,10 +80,11 @@ def test_play_round_loss_shows_time():
         patch.object(wordly, "console", recorder),
         patch("builtins.input", side_effect=["slate"] * wordly.MAX_GUESSES),
     ):
-        won, guess_count = wordly.play_round("crane", {"slate"})
+        won, guess_count, elapsed = wordly.play_round("crane", {"slate"})
 
     assert won is False
     assert guess_count == wordly.MAX_GUESSES
+    assert elapsed >= 0
     assert "The word was 'crane'" in recorder.export_text()
 
 
@@ -116,7 +118,7 @@ def test_keyboard_status_takes_best_rank():
 
 def test_record_result_win_increments_streak():
     s = copy.deepcopy(DEFAULT_STATS)
-    s = record_result(s, won=True, guess_count=3)
+    s = record_result(s, won=True, guess_count=3, elapsed=42)
 
     assert s["played"] == 1
     assert s["won"] == 1
@@ -127,7 +129,7 @@ def test_record_result_win_increments_streak():
 def test_record_result_loss_resets_streak():
     s = copy.deepcopy(DEFAULT_STATS)
     s["current_streak"] = 4
-    s = record_result(s, won=False, guess_count=6)
+    s = record_result(s, won=False, guess_count=6, elapsed=99)
 
     assert s["current_streak"] == 0
     assert s["played"] == 1
@@ -154,6 +156,17 @@ def test_load_stats_recovers_from_corrupt_json(tmp_path, monkeypatch):
     monkeypatch.setattr("stats.STATS_PATH", path)
 
     assert load_stats() == DEFAULT_STATS
+
+
+def test_format_stats_handles_missing_time_keys():
+    s = copy.deepcopy(DEFAULT_STATS)
+    s["played"] = 1
+    s["won"] = 1
+
+    text = format_stats(s)
+
+    assert "Best time:      -" in text
+    assert "Worst time:     -" in text
 
 
 def test_hint_blocked_before_fourth_attempt():

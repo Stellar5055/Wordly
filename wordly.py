@@ -7,6 +7,7 @@ from rich.console import Console
 from rich.text import Text
 
 import stats
+from stats import format_elapsed
 
 console = Console()
 
@@ -58,13 +59,6 @@ def score(guess, answer):
             remaining[remaining.index(letter)] = None
 
     return result
-
-
-def format_elapsed(seconds):
-    minutes, seconds = divmod(int(seconds), 60)
-    if minutes:
-        return f"{minutes}m {seconds}s"
-    return f"{seconds}s"
 
 
 def keyboard_status(guesses):
@@ -215,14 +209,14 @@ def play_round(answer, allowed):
         if guess == answer:
             noun = "guess" if len(guesses) == 1 else "guesses"
             console.print(f"You got the word in {len(guesses)} {noun} ({format_elapsed(elapsed)}).")
-            return True, len(guesses)
+            return True, len(guesses), elapsed
 
         if len(guesses) == 3:
             console.print("Tip: use hint by typing ?")
             console.print()
 
     console.print(f"You ran out of guesses. The word was '{answer}' ({format_elapsed(elapsed)}).")
-    return False, len(guesses)
+    return False, len(guesses), elapsed
 
 
 def main():
@@ -250,9 +244,9 @@ def main():
     try:
         while True:
             answer = random.choice(answers)
-            won, guess_count = play_round(answer, allowed)
+            won, guess_count, elapsed = play_round(answer, allowed)
 
-            game_stats = stats.record_result(game_stats, won, guess_count)
+            game_stats = stats.record_result(game_stats, won, guess_count, elapsed)
             stats.save_stats(game_stats)
             console.print(stats.summary_line(game_stats))
 
